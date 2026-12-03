@@ -1,0 +1,22 @@
+# Gradle & Build outputs
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IntelliJ IDEA
+*.iml
+.idea/
+
+# Local environment & generated binaries
+local.properties
+*.apk
+*.ap_
+*.aab
+
+# OS & personal coursework report files
+.DS_Store
+Thumbs.db
+*.docx

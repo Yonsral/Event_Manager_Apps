@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Material Design 3 Brand Palette -->
+    <color name="md_theme_primary">#3B5BDB</color>
+    <color name="md_theme_onPrimary">#FFFFFF</color>
+    <color name="md_theme_primaryContainer">#E0E7FF</color>
+    <color name="md_theme_onPrimaryContainer">#1E1B4B</color>
+
+    <color name="md_theme_secondary">#0D9488</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
+    <color name="md_theme_secondaryContainer">#CCFBF1</color>
+    <color name="md_theme_onSecondaryContainer">#134E4A</color>
+
+    <color name="md_theme_tertiary">#D97706</color>
+    <color name="md_theme_onTertiary">#FFFFFF</color>
+
+    <color name="md_theme_background">#F8FAFC</color>
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_surfaceVariant">#F1F5F9</color>
+    <color name="md_theme_onSurface">#0F172A</color>
+    <color name="md_theme_onSurfaceVariant">#475569</color>
+    <color name="md_theme_outline">#CBD5E1</color>
+    <color name="md_theme_error">#DC2626</color>
+
+    <!-- Status Badge Colors -->
+    <color name="status_upcoming_bg">#DBEAFE</color>
+    <color name="status_upcoming_text">#1D4ED8</color>
+    <color name="status_completed_bg">#D1FAE5</color>
+    <color name="status_completed_text">#047857</color>
+    <color name="status_cancelled_bg">#FEE2E2</color>
+    <color name="status_cancelled_text">#B91C1C</color>
+
+    <!-- Accent Pill Colors -->
+    <color name="chip_session_count_bg">#EDE9FE</color>
+    <color name="chip_session_count_text">#5B21B6</color>
+    <color name="chip_type_bg">#F1F5F9</color>
+    <color name="chip_type_text">#334155</color>
+    <color name="filter_banner_bg">#FEF3C7</color>
+    <color name="filter_banner_text">#92400E</color>
+</resources>

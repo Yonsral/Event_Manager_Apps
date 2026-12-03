@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:UserApp.Models"
+             xmlns:viewmodels="clr-namespace:UserApp.ViewModels"
+             x:Class="UserApp.Views.ExplorePage"
+             x:Name="ExploreRoot"
+             x:DataType="viewmodels:EventsViewModel"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,Auto,*"
+          Padding="16,12,16,0"
+          RowSpacing="10">
+
+        <!-- Header & Search / Date Filter Panel -->
+        <VerticalStackLayout Grid.Row="0" Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                    <Label Text="Discover Events"
+                           FontSize="24"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource White}}" />
+                    <Label Text="{Binding ResultsSummary}"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                </VerticalStackLayout>
+
+                <Button Grid.Column="1"
+                        Text="Refresh"
+                        Command="{Binding LoadEventsCommand}"
+                        IsEnabled="{Binding IsNotBusy}"
+                        HeightRequest="38"
+                        MinimumHeightRequest="38"
+                        Padding="14,0"
+                        FontSize="13"
+                        CornerRadius="10"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource Secondary}, Dark={StaticResource TypeBadgeBgDark}}"
+                        TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource SecondaryDarkText}}"
+                        VerticalOptions="Center" />
+            </Grid>
+
+            <!-- Search by Event Name (uses Entry instead of SearchBar to avoid WinUI AutoSuggestBox focus crashes) -->
+            <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                    Stroke="{AppThemeBinding Light={StaticResource CardBorderLightBrush}, Dark={StaticResource CardBorderDarkBrush}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="12,2">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalOptions="Center">
+                    <Image Grid.Column="0"
+                           Source="icon_search.png"
+                           HeightRequest="18"
+                           WidthRequest="18"
+                           VerticalOptions="Center" />
+                    <Entry Grid.Column="1"
+                           Placeholder="Search events by name..."
+                           PlaceholderColor="{StaticResource Gray500}"
+                           Text="{Binding SearchQuery, Mode=TwoWay}"
+                           ClearButtonVisibility="WhileEditing"
+                           BackgroundColor="Transparent"
+                           ReturnType="Search" />
+                </Grid>
+            </Border>
+
+            <!-- Date Filter (DD/MM/YYYY) + Clear Filter -->
+            <Grid ColumnDefinitions="Auto,*,Auto"
+                  ColumnSpacing="8"
+                  VerticalOptions="Center">
+                <Button Grid.Column="0"
+                        Command="{Binding ToggleDateFilterCommand}"
+                        HeightRequest="40"
+                        MinimumHeightRequest="40"
+                        Padding="12,0"
+                        CornerRadius="10"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        Text="Date Filter: OFF"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource InputSurfaceLight}, Dark={StaticResource CardBackgroundDark}}"
+                        TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding IsDateFilterEnabled}" Value="True">
+                            <Setter Property="Text" Value="Date Filter: ON" />
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+
+                <Border Grid.Column="1"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardBackgroundLight}, Dark={StaticResource CardBackgroundDark}}"
+                        Stroke="{AppThemeBinding Light={StaticResource CardBorderLightBrush}, Dark={StaticResource CardBorderDarkBrush}}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="10,0"
+                        HeightRequest="40">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsDateFilterEnabled}" Value="True">
+                            <Setter Property="Stroke" Value="{StaticResource PrimaryBrush}" />
+                            <Setter Property="StrokeThickness" Value="1.5" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <DatePicker Date="{Binding SelectedDate, Mode=TwoWay}"
+                                Format="dd/MM/yyyy"
+                                VerticalOptions="Center"
+                                MinimumHeightRequest="38" />
+                </Border>
+
+                <Button Grid.Column="2"
+                        Text="Clear Filter"
+                        Command="{Binding ClearFiltersCommand}"
+                        IsEnabled="{Binding HasActiveFilters}"
+                        HeightRequest="40"
+                        MinimumHeightRequest="40"
+                        Padding="12,0"
+                        CornerRadius="10"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource Gray200}, Dark={StaticResource Gray600}}"
+                        TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource White}}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding HasActiveFilters}" Value="True">
+                            <Setter Property="BackgroundColor" Value="#FEE2E2" />
+                            <Setter Property="TextColor" Value="#B91C1C" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </Grid>
+        </VerticalStackLayout>
+
+        <!-- Compact Error / Offline Banner (when cached events remain visible) -->
+        <Border Grid.Row="1"
+                IsVisible="{Binding ShowErrorBanner}"
+                BackgroundColor="{AppThemeBinding Light={StaticResource ErrorBgLight}, Dark={StaticResource ErrorBgDark}}"
+                Stroke="#FCA5A5"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 12"
+                Padding="12,8">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Label Grid.Column="0"
+                       Text="{Binding ErrorMessage}"
+                       TextColor="{StaticResource ErrorText}"
+                       FontSize="12"
+                       VerticalOptions="Center" />
+                <Button Grid.Column="1"
+                        Text="Retry"
+                        Command="{Binding LoadEventsCommand}"
+                        HeightRequest="32"
+                        MinimumHeightRequest="32"
+                        Padding="10,0"
+                        FontSize="12"
+                        BackgroundColor="{StaticResource ErrorText}"
+                        TextColor="{StaticResource White}" />
+            </Grid>
+        </Border>
+
+        <!-- Main Events List / Empty & Loading States -->
+        <Grid Grid.Row="2">
+            <RefreshView IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
+                         Command="{Binding RefreshEventsCommand}">
+                <CollectionView ItemsSource="{Binding FilteredEvents}"
+                                SelectionMode="None"
+                                Margin="0,4,0,0">
+                    <CollectionView.Footer>
+                        <BoxView HeightRequest="16" BackgroundColor="Transparent" />
+                    </CollectionView.Footer>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Event">
+                            <Border Style="{StaticResource EventCardBorderStyle}"
+                                    Margin="0,0,0,12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        x:DataType="{x:Null}"
+                                        Command="{Binding ViewModel.NavigateToDetailCommand, Source={x:Reference ExploreRoot}}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                                      ColumnDefinitions="*,Auto"
+                                      RowSpacing="8"
+                                      ColumnSpacing="8">
+
+                                    <!-- Top Row: Status, Type, Countdown Badges + Heart Button -->
+                                    <HorizontalStackLayout Grid.Row="0"
+                                                           Grid.Column="0"
+                                                           Spacing="6"
+                                                           VerticalOptions="Center">
+                                        <Border Style="{StaticResource BadgeBorderStyle}"
+                                                BackgroundColor="{Binding DisplayStatus, Converter={StaticResource StatusToBackgroundColorConverter}}">
+                                            <Label Text="{Binding DisplayStatus}"
+                                                   TextColor="{Binding DisplayStatus, Converter={StaticResource StatusToTextColorConverter}}"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold" />
+                                        </Border>
+
+                                        <Border Style="{StaticResource BadgeBorderStyle}"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource TypeBadgeBgLight}, Dark={StaticResource TypeBadgeBgDark}}">
+                                            <Label Text="{Binding DisplayType}"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TypeBadgeTextLight}, Dark={StaticResource TypeBadgeTextDark}}"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold" />
+                                        </Border>
+
+                                        <Border Style="{StaticResource BadgeBorderStyle}"
+                                                IsVisible="{Binding ShowCountdown}"
+                                                BackgroundColor="{Binding CountdownText, Converter={StaticResource CountdownToBackgroundColorConverter}}">
+                                            <Label Text="{Binding CountdownText}"
+                                                   TextColor="{Binding CountdownText, Converter={StaticResource CountdownToTextColorConverter}}"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold" />
+                                        </Border>
+                                    </HorizontalStackLayout>
+
+                                    <ImageButton Grid.Row="0"
+                                                 Grid.Column="1"
+                                                 x:DataType="{x:Null}"
+                                                 Source="{Binding IsFavourite, Converter={StaticResource FavouriteToIconConverter}}"
+                                                 Command="{Binding ViewModel.ToggleFavouriteCommand, Source={x:Reference ExploreRoot}}"
+                                                 CommandParameter="{Binding .}"
+                                                 WidthRequest="38"
+                                                 HeightRequest="38"
+                                                 MinimumWidthRequest="38"
+                                                 MinimumHeightRequest="38"
+                                                 Padding="7"
+                                                 BackgroundColor="Transparent"
+                                                 SemanticProperties.Description="Toggle favourite event" />
+
+                                    <!-- Event Name -->
+                                    <Label Grid.Row="1"
+                                           Grid.Column="0"
+                                           Grid.ColumnSpan="2"
+                                           Text="{Binding Name}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           MaxLines="2"
+                                           LineBreakMode="TailTruncation"
+                                           TextColor="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource White}}" />
+
+                                    <!-- Date & Location -->
+                                    <VerticalStackLayout Grid.Row="2"
+                                                         Grid.Column="0"
+                                                         Grid.ColumnSpan="2"
+                                                         Spacing="4">
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Label Text="Date:"
+                                                   FontSize="13"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                                            <Label Text="{Binding Date}"
+                                                   FontSize="13"
+                                                   TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
+                                        </HorizontalStackLayout>
+
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Label Text="Location:"
+                                                   FontSize="13"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                                            <Label Text="{Binding Location}"
+                                                   FontSize="13"
+                                                   LineBreakMode="TailTruncation"
+                                                   TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+
+                                    <!-- Footer: Session Count, Registered Pill & View Details -->
+                                    <Grid Grid.Row="3"
+                                          Grid.Column="0"
+                                          Grid.ColumnSpan="2"
+                                          ColumnDefinitions="Auto,*,Auto"
+                                          ColumnSpacing="8"
+                                          Margin="0,4,0,0">
+                                        <Border Grid.Column="0"
+                                                Style="{StaticResource BadgeBorderStyle}"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource InputSurfaceLight}, Dark={StaticResource InputSurfaceDark}}">
+                                            <Label Text="{Binding SessionCountDisplay}"
+                                                   FontSize="12"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                                        </Border>
+
+                                        <Border Grid.Column="1"
+                                                Style="{StaticResource BadgeBorderStyle}"
+                                                HorizontalOptions="Start"
+                                                IsVisible="{Binding IsRegistered}"
+                                                BackgroundColor="{StaticResource RegisteredBg}">
+                                            <Label Text="Registered"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{StaticResource RegisteredText}" />
+                                        </Border>
+
+                                        <Label Grid.Column="2"
+                                               Text="Details ›"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               VerticalOptions="Center"
+                                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- Initial / Full-Screen Error or Offline Card -->
+            <Border IsVisible="{Binding ShowErrorCard}"
+                    Style="{StaticResource EventCardBorderStyle}"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    MaximumWidthRequest="380"
+                    Padding="24">
+                <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
+                    <Label Text="Connection Issue"
+                           FontSize="19"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{StaticResource ErrorText}" />
+                    <Label Text="{Binding ErrorMessage}"
+                           FontSize="14"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                    <Button Text="Try Again"
+                            Command="{Binding LoadEventsCommand}"
+                            HorizontalOptions="Center"
+                            Padding="24,10" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Empty Search / No Data Card -->
+            <Border IsVisible="{Binding ShowEmptyCard}"
+                    Style="{StaticResource EventCardBorderStyle}"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    MaximumWidthRequest="380"
+                    Padding="24">
+                <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
+                    <Label Text="{Binding EmptyStateTitle}"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource White}}" />
+                    <Label Text="{Binding EmptyStateMessage}"
+                           FontSize="14"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                    <Button Text="Clear Filter"
+                            Command="{Binding ClearFiltersCommand}"
+                            IsVisible="{Binding HasActiveFilters}"
+                            HorizontalOptions="Center"
+                            Padding="22,10" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Loading Indicator -->
+            <VerticalStackLayout IsVisible="{Binding IsBusy}"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="12">
+                <ActivityIndicator IsRunning="{Binding IsBusy}"
+                                   HeightRequest="42"
+                                   WidthRequest="42" />
+                <Label Text="Fetching events from Firebase..."
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

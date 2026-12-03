@@ -1,0 +1,58 @@
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ww][Ii][Nn]32/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## Visual Studio / .NET user-specific and cache files
+.vs/
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+.vscode/
+
+## JetBrains Rider / IntelliJ / Android Studio files
+.idea/
+*.iml
+
+## NuGet & Test results
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+## Mobile / Windows packaging outputs
+*.apk
+*.aab
+*.ipa
+*.appx
+*.msix
+*.msixbundle
+*.appxbundle
+*.appxupload
+*.pfx
+*.cer
+
+## OS & miscellaneous files
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*
+*.tmp
+*.bak

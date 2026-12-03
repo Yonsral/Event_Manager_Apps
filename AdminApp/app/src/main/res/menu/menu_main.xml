@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_advanced_search"
+        android:icon="@drawable/ic_filter_list"
+        android:title="@string/advanced_search"
+        app:iconTint="?attr/colorOnPrimary"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_sync_cloud"
+        android:icon="@drawable/ic_cloud_upload"
+        android:title="@string/sync_to_cloud"
+        app:iconTint="?attr/colorOnPrimary"
+        app:showAsAction="always" />
+
+</menu>

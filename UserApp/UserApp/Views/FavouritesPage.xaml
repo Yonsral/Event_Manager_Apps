@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:UserApp.Models"
+             xmlns:viewmodels="clr-namespace:UserApp.ViewModels"
+             x:Class="UserApp.Views.FavouritesPage"
+             x:Name="FavouritesRoot"
+             x:DataType="viewmodels:FavouritesViewModel"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,*"
+          Padding="16,12,16,0"
+          RowSpacing="10">
+
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="2">
+            <Label Text="Saved Favourites"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource White}}" />
+            <Label Text="{Binding FavouritesSummary}"
+                   FontSize="13"
+                   TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+        </VerticalStackLayout>
+
+        <!-- Saved Events List + Empty State -->
+        <Grid Grid.Row="1">
+            <RefreshView IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
+                         Command="{Binding RefreshFavouritesCommand}">
+                <CollectionView ItemsSource="{Binding FavouriteEvents}"
+                                SelectionMode="None"
+                                Margin="0,4,0,0">
+                    <CollectionView.Footer>
+                        <BoxView HeightRequest="16" BackgroundColor="Transparent" />
+                    </CollectionView.Footer>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Event">
+                            <Border Style="{StaticResource EventCardBorderStyle}"
+                                    Margin="0,0,0,12">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        x:DataType="{x:Null}"
+                                        Command="{Binding ViewModel.NavigateToDetailCommand, Source={x:Reference FavouritesRoot}}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+
+                                <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                                      ColumnDefinitions="*,Auto"
+                                      RowSpacing="8"
+                                      ColumnSpacing="8">
+
+                                    <HorizontalStackLayout Grid.Row="0"
+                                                           Grid.Column="0"
+                                                           Spacing="6"
+                                                           VerticalOptions="Center">
+                                        <Border Style="{StaticResource BadgeBorderStyle}"
+                                                BackgroundColor="{Binding DisplayStatus, Converter={StaticResource StatusToBackgroundColorConverter}}">
+                                            <Label Text="{Binding DisplayStatus}"
+                                                   TextColor="{Binding DisplayStatus, Converter={StaticResource StatusToTextColorConverter}}"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold" />
+                                        </Border>
+
+                                        <Border Style="{StaticResource BadgeBorderStyle}"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource TypeBadgeBgLight}, Dark={StaticResource TypeBadgeBgDark}}">
+                                            <Label Text="{Binding DisplayType}"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TypeBadgeTextLight}, Dark={StaticResource TypeBadgeTextDark}}"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold" />
+                                        </Border>
+
+                                        <Border Style="{StaticResource BadgeBorderStyle}"
+                                                IsVisible="{Binding ShowCountdown}"
+                                                BackgroundColor="{Binding CountdownText, Converter={StaticResource CountdownToBackgroundColorConverter}}">
+                                            <Label Text="{Binding CountdownText}"
+                                                   TextColor="{Binding CountdownText, Converter={StaticResource CountdownToTextColorConverter}}"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold" />
+                                        </Border>
+                                    </HorizontalStackLayout>
+
+                                    <ImageButton Grid.Row="0"
+                                                 Grid.Column="1"
+                                                 x:DataType="{x:Null}"
+                                                 Source="{Binding IsFavourite, Converter={StaticResource FavouriteToIconConverter}}"
+                                                 Command="{Binding ViewModel.ToggleFavouriteCommand, Source={x:Reference FavouritesRoot}}"
+                                                 CommandParameter="{Binding .}"
+                                                 WidthRequest="38"
+                                                 HeightRequest="38"
+                                                 MinimumWidthRequest="38"
+                                                 MinimumHeightRequest="38"
+                                                 Padding="7"
+                                                 BackgroundColor="Transparent"
+                                                 SemanticProperties.Description="Remove event from favourites" />
+
+                                    <Label Grid.Row="1"
+                                           Grid.Column="0"
+                                           Grid.ColumnSpan="2"
+                                           Text="{Binding Name}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           MaxLines="2"
+                                           LineBreakMode="TailTruncation"
+                                           TextColor="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource White}}" />
+
+                                    <VerticalStackLayout Grid.Row="2"
+                                                         Grid.Column="0"
+                                                         Grid.ColumnSpan="2"
+                                                         Spacing="4">
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Label Text="Date:"
+                                                   FontSize="13"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                                            <Label Text="{Binding Date}"
+                                                   FontSize="13"
+                                                   TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
+                                        </HorizontalStackLayout>
+
+                                        <HorizontalStackLayout Spacing="6">
+                                            <Label Text="Location:"
+                                                   FontSize="13"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                                            <Label Text="{Binding Location}"
+                                                   FontSize="13"
+                                                   LineBreakMode="TailTruncation"
+                                                   TextColor="{AppThemeBinding Light={StaticResource Gray900}, Dark={StaticResource Gray200}}" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+
+                                    <Grid Grid.Row="3"
+                                          Grid.Column="0"
+                                          Grid.ColumnSpan="2"
+                                          ColumnDefinitions="Auto,*,Auto"
+                                          ColumnSpacing="8"
+                                          Margin="0,4,0,0">
+                                        <Border Grid.Column="0"
+                                                Style="{StaticResource BadgeBorderStyle}"
+                                                BackgroundColor="{AppThemeBinding Light={StaticResource InputSurfaceLight}, Dark={StaticResource InputSurfaceDark}}">
+                                            <Label Text="{Binding SessionCountDisplay}"
+                                                   FontSize="12"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                                        </Border>
+
+                                        <Border Grid.Column="1"
+                                                Style="{StaticResource BadgeBorderStyle}"
+                                                HorizontalOptions="Start"
+                                                IsVisible="{Binding IsRegistered}"
+                                                BackgroundColor="{StaticResource RegisteredBg}">
+                                            <Label Text="Registered"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{StaticResource RegisteredText}" />
+                                        </Border>
+
+                                        <Label Grid.Column="2"
+                                               Text="Details ›"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               VerticalOptions="Center"
+                                               TextColor="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}" />
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- Empty Favourites Card -->
+            <Border IsVisible="{Binding IsEmpty}"
+                    Style="{StaticResource EventCardBorderStyle}"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    MaximumWidthRequest="380"
+                    Padding="24">
+                <VerticalStackLayout Spacing="12" HorizontalOptions="Center">
+                    <Image Source="heart_filled.png"
+                           HeightRequest="44"
+                           WidthRequest="44"
+                           HorizontalOptions="Center" />
+                    <Label Text="No favourite events yet"
+                           FontSize="18"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource Gray950}, Dark={StaticResource White}}" />
+                    <Label Text="Tap the heart icon on any event in Explore to save it here for quick access, even after restarting the app."
+                           FontSize="14"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light={StaticResource MutedTextLight}, Dark={StaticResource MutedTextDark}}" />
+                    <Button Text="Browse Events"
+                            Command="{Binding GoToExploreCommand}"
+                            HorizontalOptions="Center"
+                            Padding="24,10" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Loading Indicator -->
+            <ActivityIndicator IsVisible="{Binding IsBusy}"
+                               IsRunning="{Binding IsBusy}"
+                               VerticalOptions="Center"
+                               HorizontalOptions="Center"
+                               HeightRequest="42"
+                               WidthRequest="42" />
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Event Manager Admin</string>
+    <string name="search_events_hint">Search events by name or description…</string>
+    <string name="search_sessions_hint">Search sessions by name or description…</string>
+    <string name="add_event">Add Event</string>
+    <string name="add_session">Add Session</string>
+    <string name="sync_to_cloud">Sync to Cloud</string>
+    <string name="advanced_search">Advanced Search</string>
+    <string name="export_schedule">Export Schedule</string>
+    <string name="show_qr">Show QR</string>
+    <string name="confirm_and_save">Confirm &amp; Save</string>
+    <string name="back_to_edit">Back to Edit</string>
+    <string name="review_and_continue">Review &amp; Continue</string>
+    <string name="save_session">Save Session</string>
+    <string name="no_events_title">No Events Yet</string>
+    <string name="no_events_subtitle">Tap "+ Add Event" below to create your first event.</string>
+    <string name="no_matching_events">No matching events found. Try adjusting your search or filters.</string>
+    <string name="no_sessions_title">No Sessions Added</string>
+    <string name="no_sessions_subtitle">Tap "+ Add Session" to schedule sessions for this event.</string>
+    <string name="no_matching_sessions">No sessions match your search.</string>
+</resources>
